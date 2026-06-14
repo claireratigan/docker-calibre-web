@@ -12,7 +12,8 @@ LABEL build_version="Linuxserver.io version:- ${VERSION} Build-date:- ${BUILD_DA
 LABEL maintainer="notdriz"
 
 ENV \
-  QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox"
+  QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox" \
+  PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
 
 RUN \
   echo "**** install build packages ****" && \
@@ -51,6 +52,8 @@ RUN \
   pip install -U --no-cache-dir --find-links https://wheel-index.linuxserver.io/ubuntu/ -r \
     requirements.txt -r \
     optional-requirements.txt && \
+  echo "**** install playwright chromium ****" && \
+  /lsiopy/bin/playwright install --with-deps chromium && \
   echo "***install kepubify" && \
   if [ -z ${KEPUBIFY_RELEASE+x} ]; then \
     KEPUBIFY_RELEASE=$(curl -sX GET "https://api.github.com/repos/pgaskin/kepubify/releases/latest" \
